@@ -4,6 +4,9 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+### Лишнее ###
+src/main/java/com/example/notification/kafka/producer/
+
 ### STS ###
 .apt_generated
 .classpath
