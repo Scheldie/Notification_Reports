@@ -1,6 +1,6 @@
 # Notification Microservice (Spring Boot + Kafka)
 
-Микросервис для обработки и отправки уведомлений через Kafka
+Микросервис для обработки уведомлений через Kafka
 
 ## 📌 Функциональность
 
@@ -22,16 +22,13 @@ src/
 ├── main/
 │   ├── java/com/example/notification/
 │   │   ├── config/          # Конфигурации Spring
-│   │   ├── controller/      # REST контроллеры
+│   │   ├── controller/      # Контроллеры
 │   │   ├── service/         # Бизнес-логика
 │   │   ├── kafka/           # Kafka компоненты
-│   │   │   ├── consumer/    # Consumer'ы сообщений
-│   │   │   └── producer/    # Producer'ы сообщений
-│   │   ├── model/           # DTO и Entity
-│   │   └── NotificationApplication.java
+│   │   │   └── consumer/    # Consumer'ы сообщений
+│   │   └── NotificationApplication.java # Точка входа
 │   └── resources/
-│       ├── application.yml  # Конфигурации
-│       └── templates/       # Шаблоны писем
+│       └── application.yml  # Конфигурации
 └── test/                    # Тесты
 ```
 🛠️ Разработка
