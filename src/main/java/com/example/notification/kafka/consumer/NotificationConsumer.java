@@ -3,6 +3,7 @@ package com.example.notification.kafka.consumer;
 import com.example.notification.dto.EmailNotification;
 import com.example.notification.dto.SmsNotification;
 import com.example.notification.service.EmailService;
+import com.example.notification.service.SmsService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -12,12 +13,15 @@ import org.springframework.stereotype.Service;
 public class NotificationConsumer {
 
     private final EmailService emailService;
+    private final SmsService smsService;
     private final ObjectMapper objectMapper;
 
     @Autowired
     public NotificationConsumer(EmailService emailService,
+                                SmsService smsService,
                                 ObjectMapper objectMapper) {
         this.emailService = emailService;
+        this.smsService = smsService;
         this.objectMapper = objectMapper;
     }
 
@@ -31,12 +35,13 @@ public class NotificationConsumer {
         }
     }
 
-    //@KafkaListener(topics = "sms-notifications")
-    //public void consumeSmsNotifications(String message) {
-    //    try {
-    //        SmsNotification notification = objectMapper.readValue(message, SmsNotification.class);
-    //    } catch (Exception e) {
-    //        System.err.println("Error processing SMS notification: " + e.getMessage());
-    //    }
-    //}
+    @KafkaListener(topics = "sms-notifications")
+    public void consumeSmsNotifications(String message) {
+        try {
+            SmsNotification notification = objectMapper.readValue(message, SmsNotification.class);
+            smsService.sendAndSaveSms(notification);
+        } catch (Exception e) {
+            System.err.println("Error processing SMS notification: {}" + e.getMessage());
+        }
+    }
 }

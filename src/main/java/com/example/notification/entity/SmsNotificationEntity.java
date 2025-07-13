@@ -1,18 +1,23 @@
 package com.example.notification.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.*;
 import java.time.LocalDateTime;
 
-@Data
 @Entity
 @Table(name = "sms_notifications")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class SmsNotificationEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String phoneNumber;
+
+    @Column(columnDefinition = "TEXT")
     private String message;
 
     @Enumerated(EnumType.STRING)
@@ -20,6 +25,8 @@ public class SmsNotificationEntity {
 
     private LocalDateTime createdAt;
     private LocalDateTime sentAt;
+
+    @Column(columnDefinition = "TEXT")
     private String errorMessage;
 
     @PrePersist

@@ -27,32 +27,30 @@ public class EmailService {
         entity.setRecipient(notification.getTo());
         entity.setSubject(notification.getSubject());
         entity.setBody(notification.getBody());
+        entity.setIsHtml(notification.getIsHtml());
         entity.setStatus(NotificationStatus.PENDING);
+        entity.setCreatedAt(LocalDateTime.now()); // Установите createdAt вручную
 
         try {
             MimeMessage message = mailSender.createMimeMessage();
-
-            message.setFrom(new InternetAddress("noreply@example.com"));
-            message.setRecipients(Message.RecipientType.TO,
-                    InternetAddress.parse(notification.getTo()));
+            message.setFrom(new InternetAddress("oldlab123@mail.ru"));
+            message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(notification.getTo()));
             message.setSubject(notification.getSubject());
 
-            if (notification.isHtml()) {
+            if (notification.getIsHtml()) {
                 message.setContent(notification.getBody(), "text/html; charset=utf-8");
             } else {
                 message.setText(notification.getBody());
             }
 
             mailSender.send(message);
-
             entity.setStatus(NotificationStatus.SENT);
             entity.setSentAt(LocalDateTime.now());
         } catch (Exception e) {
             entity.setStatus(NotificationStatus.FAILED);
             entity.setErrorMessage(e.getMessage());
-            throw new RuntimeException("Failed to send email", e);
         } finally {
-            repository.save(entity);
+            repository.saveAndFlush(entity); // Используйте saveAndFlush для немедленного сохранения
         }
     }
 }

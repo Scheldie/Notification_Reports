@@ -10,8 +10,8 @@ import java.sql.Timestamp;
 @AllArgsConstructor
 @NoArgsConstructor
 public class EmailNotification {
-    private Timestamp time;
     private String to;
     private String subject;
-    private String text;
+    private String body;
+    private Boolean isHtml = false;
 }
