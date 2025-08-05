@@ -1,4 +1,4 @@
-package com.example.notification.dto;
+package com.example.notification.dto.request;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -9,7 +9,7 @@ import java.sql.Timestamp;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class SmsNotification {
+public class SmsRequest {
     private Timestamp time;
     private String to;
     private String message;

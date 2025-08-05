@@ -1,10 +1,10 @@
 package com.example.notification.kafka.consumer;
 
 import com.example.notification.NotificationApplication;
-import com.example.notification.dto.EmailNotification;
-import com.example.notification.dto.SmsNotification;
-import com.example.notification.repository.EmailNotificationRepository;
-import com.example.notification.repository.SmsNotificationRepository;
+import com.example.notification.dto.request.EmailRequest;
+import com.example.notification.dto.request.SmsRequest;
+import com.example.notification.repository.EmailRepository;
+import com.example.notification.repository.SmsRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,14 +37,14 @@ class NotificationConsumerTest {
     private ObjectMapper objectMapper;
 
     @Autowired
-    private EmailNotificationRepository emailRepository;
+    private EmailRepository emailRepository;
 
     @Autowired
-    private SmsNotificationRepository smsRepository;
+    private SmsRepository smsRepository;
 
     @Test
     void consumeEmailNotification_Success() throws Exception {
-        EmailNotification notification = new EmailNotification();
+        EmailRequest notification = new EmailRequest();
         notification.setTo("test@example.com");
         notification.setSubject("Test Subject");
         notification.setBody("Test Body");
@@ -58,7 +58,7 @@ class NotificationConsumerTest {
 
     @Test
     void consumeSmsNotification_Success() throws Exception {
-        SmsNotification notification = new SmsNotification();
+        SmsRequest notification = new SmsRequest();
         notification.setTo("+79123456789");
         notification.setMessage("Test SMS");
 

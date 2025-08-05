@@ -1,9 +1,9 @@
 package com.example.notification.service;
 
-import com.example.notification.dto.SmsNotification;
-import com.example.notification.entity.SmsNotificationEntity;
-import com.example.notification.entity.NotificationStatus;
-import com.example.notification.repository.SmsNotificationRepository;
+import com.example.notification.dto.request.SmsRequest;
+import com.example.notification.Enum.NotificationStatusEnum;
+import com.example.notification.repository.SmsRepository;
+import com.example.notification.serviceImpl.SmsServiceImpl;
 import com.twilio.rest.api.v2010.account.Message;
 import com.twilio.rest.api.v2010.account.MessageCreator;
 import com.twilio.type.PhoneNumber;
@@ -13,7 +13,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -21,7 +20,7 @@ import static org.mockito.Mockito.*;
 class SmsServiceTest {
 
     @Mock
-    private SmsNotificationRepository repository;
+    private SmsRepository repository;
 
     @Mock
     private MessageCreator messageCreator;
@@ -30,7 +29,7 @@ class SmsServiceTest {
     private Message message;
 
     @InjectMocks
-    private SmsService smsService;
+    private SmsServiceImpl smsService;
 
     @BeforeEach
     void setUp() {
@@ -48,19 +47,19 @@ class SmsServiceTest {
 
     @Test
     void sendAndSaveSms_Success() {
-        SmsNotification notification = new SmsNotification();
+        SmsRequest notification = new SmsRequest();
         notification.setTo("+79123456789");
         notification.setMessage("Test SMS");
 
         smsService.sendAndSaveSms(notification);
 
         verify(repository).save(argThat(entity ->
-                entity.getStatus() == NotificationStatus.SENT));
+                entity.getStatus() == NotificationStatusEnum.SENT));
     }
 
     @Test
     void sendAndSaveSms_Failure() {
-        SmsNotification notification = new SmsNotification();
+        SmsRequest notification = new SmsRequest();
         notification.setTo("+79123456789");
         notification.setMessage("Test SMS");
 
@@ -74,7 +73,7 @@ class SmsServiceTest {
             smsService.sendAndSaveSms(notification);
 
             verify(repository).save(argThat(entity ->
-                    entity.getStatus() == NotificationStatus.FAILED));
+                    entity.getStatus() == NotificationStatusEnum.FAILED));
         }
     }
 }

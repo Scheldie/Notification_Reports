@@ -1,10 +1,10 @@
 package com.example.notification.controller;
 
 import com.example.notification.NotificationApplication;
-import com.example.notification.dto.EmailNotification;
-import com.example.notification.dto.SmsNotification;
-import com.example.notification.repository.EmailNotificationRepository;
-import com.example.notification.repository.SmsNotificationRepository;
+import com.example.notification.dto.request.EmailRequest;
+import com.example.notification.dto.request.SmsRequest;
+import com.example.notification.repository.EmailRepository;
+import com.example.notification.repository.SmsRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -23,14 +23,14 @@ class NotificationControllerIT {
     private TestRestTemplate restTemplate;
 
     @Autowired
-    private EmailNotificationRepository emailRepository;
+    private EmailRepository emailRepository;
 
     @Autowired
-    private SmsNotificationRepository smsRepository;
+    private SmsRepository smsRepository;
 
     @Test
     void sendEmail_Success() {
-        EmailNotification request = new EmailNotification();
+        EmailRequest request = new EmailRequest();
         request.setTo("test@example.com");
         request.setSubject("Test Subject");
         request.setBody("Test Body");
@@ -44,7 +44,7 @@ class NotificationControllerIT {
 
     @Test
     void sendSms_Success() {
-        SmsNotification request = new SmsNotification();
+        SmsRequest request = new SmsRequest();
         request.setTo("+79123456789");
         request.setMessage("Test SMS");
 
