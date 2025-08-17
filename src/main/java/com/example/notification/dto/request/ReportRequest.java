@@ -25,14 +25,16 @@ public class ReportRequest {
     @NotNull(message = "Target id cannot be null")
     private Long targetId;
 
+    private ReportStatusEnum status;
+
     @NotNull(message = "Report reason cannot be null")
     private ReportReasonEnum reason;
 
     private String details; // Must be if reason == OTHER
 
-    public Report toEntity(Long reporterId) {
+    public Report toEntity() {
         Report entity = new Report();
-        entity.setReporterId(reporterId);
+        entity.setReporterId(this.reporterId);
         entity.setReason(this.reason);
         entity.setDetails(this.details);
         entity.setStatus(ReportStatusEnum.PENDING);
