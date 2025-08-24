@@ -1,0 +1,18 @@
+package com.example.notification.dto.events;
+
+import com.example.notification.dto.request.ReviewRequest;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.Instant;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class ReviewMessage {
+
+    private Long reviewId;
+    private ReviewRequest payload;
+    private Instant timestamp = Instant.now();
+}

@@ -1,6 +1,7 @@
 package com.example.notification.dto.events;
 
-import com.example.notification.dto.request.ReviewRequest;
+
+import com.example.notification.dto.request.ReportRequest;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -10,9 +11,10 @@ import java.time.Instant;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class ReviewEvent {
-    private String eventType; // CREATE, UPDATE, DELETE
-    private Long reviewId;
-    private ReviewRequest payload;
+public class ReportMessage {
+    private Long reportId;
+    private ReportRequest payload;
+    private Long moderatorId;
     private Instant timestamp = Instant.now();
+
 }

@@ -1,8 +1,8 @@
 package com.example.notification.kafka.consumer;
 
 import com.example.notification.Enum.ReportStatusEnum;
-import com.example.notification.dto.events.ReportEvent;
-import com.example.notification.dto.events.ReviewEvent;
+import com.example.notification.dto.events.ReportMessage;
+import com.example.notification.dto.events.ReviewMessage;
 import com.example.notification.dto.request.EmailRequest;
 import com.example.notification.dto.request.ReportRequest;
 import com.example.notification.dto.request.ReviewRequest;
@@ -14,19 +14,36 @@ import com.example.notification.serviceImpl.SmsServiceImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
+
+import java.util.Map;
 
 @RequiredArgsConstructor
 @Slf4j
 @Service
 public class NotificationConsumer {
 
+    @Value("${kafka.partition.report.create}")
+    private int reportPartitionCreate;
+
+    @Value("${kafka.partition.report.update}")
+    private int reportPartitionUpdate;
+
+    @Value("${kafka.partition.review.create}")
+    private int reviewPartitionCreate;
+
+    @Value("${kafka.partition.review.delete}")
+    private int reviewPartitionDelete;
+
     private final EmailServiceImpl emailService;
     private final SmsServiceImpl smsService;
     private final ObjectMapper objectMapper;
     private final ReportService reportService;
     private final ReviewService reviewService;
+    private final Map<String, String> kafkaPartitionMap;
 
     @KafkaListener(topics = "email-notifications")
     public void consumeEmailNotifications(String message) {
@@ -48,56 +65,102 @@ public class NotificationConsumer {
         }
     }
 
-    @KafkaListener(topics = "report-events", groupId = "notification-group")
-    public void handleReportEvent(ReportEvent event) {
+    // Consumer для ReportMessage
+    @KafkaListener(
+            topics = "${kafka.topic.report}",
+            groupId = "notification-group",
+            containerFactory = "reportMessageListenerContainerFactory"
+    )
+    public void handleReportMessage(ConsumerRecord<String, ReportMessage> record, ReportMessage message) {
         try {
-            switch (event.getEventType()) {
-                case "CREATE":
-                    ReportRequest createRequest = event.getPayload();
-                    reportService.createReport(createRequest);
-                    log.info("Report created: {}", createRequest);
-                    break;
+            log.info("Received ReportMessage from partition {}: {}", record.partition(), message);
 
-                case "UPDATE_STATUS":
-                    Long reportId = event.getReportId();
-                    ReportStatusEnum status = event.getPayload().getStatus();
-                    Long moderatorId = event.getModeratorId();
-                    reportService.updateReportStatus(reportId, status, moderatorId);
-                    log.info("Report {} updated to status: {}", reportId, status);
-                    break;
+            if (message.getPayload() != null) {
+                ReportRequest request = message.getPayload();
 
-                default:
-                    log.warn("Unknown event type: {}", event.getEventType());
+                // Получаем имя партиции по номеру
+                String partitionName = getPartitionName("report", record.partition());
+
+                // Определяем операцию по имени партиции
+                if (partitionName.contains("create")) {
+                    reportService.createReport(request);
+                    log.info("Successfully created report: {}", request);
+                }
+                else if (partitionName.contains("update")) {
+                    reportService.updateReportStatus(
+                            message.getReportId(),
+                            request.getStatus(),
+                            message.getModeratorId()
+                    );
+                    log.info("Successfully updated report status: {}", request);
+                }
+                else {
+                    log.warn("Unknown partition for report: {}", partitionName);
+                }
             }
         } catch (Exception e) {
-            log.error("Failed to process ReportEvent: {}", event, e);
+            log.error("Failed to process ReportMessage from partition {}: {}",
+                    record.partition(), message, e);
         }
     }
 
-    @KafkaListener(topics = "review-events", groupId = "notification-group")
-    public void handleReviewEvent(ReviewEvent event) {
+    // Consumer для ReviewMessage
+    @KafkaListener(
+            topics = "${kafka.topic.review}",
+            groupId = "notification-group",
+            containerFactory = "reviewMessageListenerContainerFactory"
+    )
+    public void handleReviewMessage(ConsumerRecord<String, ReviewMessage> record, ReviewMessage message) {
         try {
-            switch (event.getEventType()) {
-                case "CREATE":
-                    ReviewRequest request = event.getPayload();
-                    if (request.getPersonId() != null) {
-                        reviewService.createReviewToPerson(request);
-                    } else if (request.getShopId() != null) {
+            log.info("Received ReviewMessage from partition {}: {}", record.partition(), message);
+
+            if (message.getPayload() != null) {
+                ReviewRequest request = message.getPayload();
+
+                // Получаем имя партиции по номеру
+                String partitionName = getPartitionName("review", record.partition());
+
+                // Определяем операцию по имени партиции
+                if (partitionName.contains("create")) {
+                    if (request.getShopId() != null) {
                         reviewService.createReviewToShop(request);
+                    } else if (request.getPersonId() != null) {
+                        reviewService.createReviewToPerson(request);
                     }
-                    log.info("Review created: {}", request);
-                    break;
+                    log.info("Successfully created review: {}", request);
+                }
 
-                case "DELETE":
-                    reviewService.deleteReview(event.getReviewId());
-                    log.info("Review deleted: id={}", event.getReviewId());
-                    break;
-
-                default:
-                    log.warn("Unknown event type: {}", event.getEventType());
+                else if (partitionName.contains("delete")) {
+                    reviewService.deleteReview(message.getReviewId());
+                    log.info("Successfully deleted review with id: {}", message.getReviewId());
+                }
+                else {
+                    log.warn("Unknown partition for review: {}", partitionName);
+                }
             }
         } catch (Exception e) {
-            log.error("Failed to process ReviewEvent: {}", event, e);
+            log.error("Failed to process ReviewMessage from partition {}: {}",
+                    record.partition(), message, e);
         }
+    }
+
+    // Дебаг consumer для просмотра raw сообщений
+    @KafkaListener(
+            topics = {"${kafka.topic.review}", "${kafka.topic.report}"},
+            groupId = "notification-group-debug",
+            containerFactory = "stringListenerContainerFactory"
+    )
+    public void handleRawMessage(String message) {
+        log.debug("Raw message received: {}", message);
+    }
+
+    private String getPartitionName(String type, int partitionNumber) {
+        // Ищем соответствующее имя партиции в мапе
+        for (Map.Entry<String, String> entry : kafkaPartitionMap.entrySet()) {
+            if (entry.getKey().startsWith(type) && entry.getValue().equals(String.valueOf(partitionNumber))) {
+                return entry.getKey();
+            }
+        }
+        return "unknown";
     }
 }
