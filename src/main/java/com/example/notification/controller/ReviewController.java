@@ -39,6 +39,14 @@ public class ReviewController {
         List<ReviewResponse> reviews = reviewService.getReviewsByShopId(shopId, page, size);
         return ResponseEntity.ok(reviews);
     }
+    @GetMapping("/person/{personId}")
+    public ResponseEntity<List<ReviewResponse>> getReviewsByPersonId(
+            @PathVariable Long personId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        List<ReviewResponse> reviews = reviewService.getReviewsByPersonId(personId, page, size);
+        return ResponseEntity.ok(reviews);
+    }
 
     @GetMapping("/shops/author/{authorId}")
     public ResponseEntity<List<ReviewResponse>> getReviewsOfShopsByAuthorId(
@@ -47,6 +55,13 @@ public class ReviewController {
             @RequestParam(defaultValue = "20") int size) {
         List<ReviewResponse> reviews = reviewService.getReviewsOfShopsByAuthorId(authorId, page, size);
         return ResponseEntity.ok(reviews);
+    }
+
+    @GetMapping("/review/{reviewId}")
+    public ResponseEntity<ReviewResponse> getReviewById(
+            @PathVariable Long reviewId) {
+        ReviewResponse review = reviewService.getReviewById(reviewId);
+        return ResponseEntity.ok(review);
     }
 
     @GetMapping("/persons/author/{authorId}")

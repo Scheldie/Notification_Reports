@@ -99,6 +99,15 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
+    public ReviewResponse getReviewById(Long reviewId) {
+        ReviewResponse review = ReviewResponse.fromEntityToDto(repository.findById(reviewId).orElse(null));
+        if (review == null) {
+            log.warn("no review found for Id: {}", reviewId);
+        }
+        return review;
+    }
+
+    @Override
     public List<ReviewResponse> getAllReviewsPaginated(int page, int size) {
         log.info("getting all reviews paginated");
         List<ReviewResponse> reviews = repository.findAll(PageRequest.of(page, size)).getContent().stream()
