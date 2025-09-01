@@ -1,6 +1,7 @@
 package com.example.notification.config;
 
 
+import com.example.notification.dto.events.NotificationMessage;
 import com.example.notification.dto.events.ReportMessage;
 import com.example.notification.dto.events.ReviewMessage;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
@@ -25,97 +26,56 @@ public class KafkaConfig {
     @Value("${spring.kafka.bootstrap-servers}")
     private String bootstrapServers;
 
-    @Value("${kafka.partition.review.create}")
-    private String reviewCreatePartition;
-
-    @Value("${kafka.partition.review.update}")
-    private String reviewUpdatePartition;
-
-    @Value("${kafka.partition.review.delete}")
-    private String reviewDeletePartition;
-
-    @Value("${kafka.partition.report.create}")
-    private String reportCreatePartition;
-
-    @Value("${kafka.partition.report.update}")
-    private String reportUpdatePartition;
-
-    @Value("${kafka.partition.report.delete}")
-    private String reportDeletePartition;
-
+    // ------------------ NotificationMessage ------------------
     @Bean
-    public Map<String, String> kafkaPartitionMap() {
-        Map<String, String> partitionMap = new HashMap<>();
-        partitionMap.put("review-create", reviewCreatePartition);
-        partitionMap.put("review-update", reviewUpdatePartition);
-        partitionMap.put("review-delete", reviewDeletePartition);
-        partitionMap.put("report-create", reportCreatePartition);
-        partitionMap.put("report-update", reportUpdatePartition);
-        partitionMap.put("report-delete", reportDeletePartition);
-        return partitionMap;
-    }
-
-    @Bean
-    public ConsumerFactory<String, String> consumerFactory() {
-        Map<String, Object> props = new HashMap<>();
-        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        props.put(ConsumerConfig.GROUP_ID_CONFIG, "notification-group");
-        props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        return new DefaultKafkaConsumerFactory<>(props);
-    }
-
-    @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, String> kafkaListenerContainerFactory() {
-        ConcurrentKafkaListenerContainerFactory<String, String> factory =
-                new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(consumerFactory());
-        return factory;
-    }
-
-    @Bean
-    public Map<String, Object> consumerProps() {
+    public Map<String, Object> notificationConsumerProps() {
         Map<String, Object> props = new HashMap<>();
         props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         props.put(ConsumerConfig.GROUP_ID_CONFIG, "notification-group");
         props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
         props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
-        props.put(ConsumerConfig.MAX_POLL_RECORDS_CONFIG, 10);
-        props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
-        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
-        props.put(ErrorHandlingDeserializer.KEY_DESERIALIZER_CLASS, StringDeserializer.class);
-        props.put(ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS, JsonDeserializer.class);
+        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, NotificationMessage.class);
         props.put(JsonDeserializer.TRUSTED_PACKAGES, "*");
-        props.put(JsonDeserializer.USE_TYPE_INFO_HEADERS, false);
-        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, "com.example.notification.dto.events.ReviewMessage");
-        props.put(JsonDeserializer.TYPE_MAPPINGS,
-                "reviewMessage:com.example.notification.dto.events.ReviewMessage, " +
-                        "reportMessage:com.example.notification.dto.events.ReportMessage");
+        props.put(JsonDeserializer.USE_TYPE_INFO_HEADERS, true);
+        return props;
+    }
 
+    @Bean
+    public ConsumerFactory<String, NotificationMessage> notificationMessageConsumerFactory() {
+        return new DefaultKafkaConsumerFactory<>(
+                notificationConsumerProps(),
+                new StringDeserializer(),
+                new JsonDeserializer<>(NotificationMessage.class)
+        );
+    }
+
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, NotificationMessage> notificationListenerContainerFactory() {
+        ConcurrentKafkaListenerContainerFactory<String, NotificationMessage> factory =
+                new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(notificationMessageConsumerFactory());
+        return factory;
+    }
+
+    // ------------------ ReviewMessage ------------------
+    @Bean
+    public Map<String, Object> reviewConsumerProps() {
+        Map<String, Object> props = new HashMap<>();
+        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+        props.put(ConsumerConfig.GROUP_ID_CONFIG, "review-group");
+        props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, ReviewMessage.class);
+        props.put(JsonDeserializer.TRUSTED_PACKAGES, "*");
+        props.put(JsonDeserializer.USE_TYPE_INFO_HEADERS, true);
         return props;
     }
 
     @Bean
     public ConsumerFactory<String, ReviewMessage> reviewMessageConsumerFactory() {
-        Map<String, Object> props = consumerProps();
-        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, ReviewMessage.class);
-
         return new DefaultKafkaConsumerFactory<>(
-                props,
+                reviewConsumerProps(),
                 new StringDeserializer(),
                 new JsonDeserializer<>(ReviewMessage.class)
-        );
-    }
-
-    @Bean
-    public ConsumerFactory<String, ReportMessage> reportMessageConsumerFactory() {
-        Map<String, Object> props = consumerProps();
-        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, ReportMessage.class);
-
-        return new DefaultKafkaConsumerFactory<>(
-                props,
-                new StringDeserializer(),
-                new JsonDeserializer<>(ReportMessage.class)
         );
     }
 
@@ -128,6 +88,28 @@ public class KafkaConfig {
         return factory;
     }
 
+    // ------------------ ReportMessage ------------------
+    @Bean
+    public Map<String, Object> reportConsumerProps() {
+        Map<String, Object> props = new HashMap<>();
+        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+        props.put(ConsumerConfig.GROUP_ID_CONFIG, "report-group");
+        props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, ReportMessage.class);
+        props.put(JsonDeserializer.TRUSTED_PACKAGES, "*");
+        props.put(JsonDeserializer.USE_TYPE_INFO_HEADERS, true);
+        return props;
+    }
+
+    @Bean
+    public ConsumerFactory<String, ReportMessage> reportMessageConsumerFactory() {
+        return new DefaultKafkaConsumerFactory<>(
+                reportConsumerProps(),
+                new StringDeserializer(),
+                new JsonDeserializer<>(ReportMessage.class)
+        );
+    }
+
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, ReportMessage> reportMessageListenerContainerFactory() {
         ConcurrentKafkaListenerContainerFactory<String, ReportMessage> factory =
@@ -136,25 +118,6 @@ public class KafkaConfig {
         factory.setConcurrency(2);
         return factory;
     }
-
-    @Bean
-    public ConsumerFactory<String, String> stringConsumerFactory() {
-        Map<String, Object> props = new HashMap<>();
-        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        props.put(ConsumerConfig.GROUP_ID_CONFIG, "notification-group-debug");
-        props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
-
-        return new DefaultKafkaConsumerFactory<>(props);
-    }
-
-    @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, String> stringListenerContainerFactory() {
-        ConcurrentKafkaListenerContainerFactory<String, String> factory =
-                new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(stringConsumerFactory());
-        return factory;
-    }
 }
+
 
