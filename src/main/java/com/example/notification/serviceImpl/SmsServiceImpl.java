@@ -1,7 +1,6 @@
 package com.example.notification.serviceImpl;
 
 import com.example.notification.dto.request.SmsRequest;
-import com.example.notification.dto.response.EmailResponse;
 import com.example.notification.dto.response.SmsMetricsResponse;
 import com.example.notification.dto.response.SmsResponse;
 import com.example.notification.entity.Sms;

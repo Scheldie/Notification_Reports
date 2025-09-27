@@ -10,7 +10,6 @@ import com.example.notification.service.ReportService;
 import com.example.notification.service.ReviewService;
 import com.example.notification.serviceImpl.EmailServiceImpl;
 import com.example.notification.serviceImpl.SmsServiceImpl;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
