@@ -7,10 +7,13 @@ import com.example.notification.repository.ReviewRepository;
 import com.example.notification.service.ReviewService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -32,30 +35,6 @@ public class ReviewServiceImpl implements ReviewService {
         return ReviewResponse.fromEntityToDto(repository.saveAndFlush(review));
     }
 
-    @Override
-    public ReviewResponse createReviewToShop(ReviewRequest reviewRequest) {
-        log.info("creating review to shop: shopId={}, authorId={}", reviewRequest.getShopId(), reviewRequest.getAuthorId());
-
-        Review review = new Review();
-            review.setAuthorId(reviewRequest.getAuthorId());
-            review.setComment(reviewRequest.getComment());
-            review.setRating(reviewRequest.getRating());
-            review.setShopId(reviewRequest.getShopId());
-
-        return ReviewResponse.fromEntityToDto(repository.saveAndFlush(review));
-    }
-
-    @Override
-    public List<ReviewResponse> getReviewsByShopId(Long id, int page, int size) {
-        log.info("getting reviews for shopId: {}", id);
-        List<ReviewResponse> reviews = repository.findByShopId(id, PageRequest.of(page, size)).getContent().stream()
-                .map(ReviewResponse::fromEntityToDto)
-                .toList();
-        if (reviews.isEmpty()) {
-            log.warn("no reviews found for shopId: {}", id);
-        }
-        return reviews;
-    }
 
     @Override
     public List<ReviewResponse> getReviewsByPersonId(Long id, int page, int size) {
@@ -68,19 +47,27 @@ public class ReviewServiceImpl implements ReviewService {
         }
         return reviews;
     }
-    @Override
-    public List<ReviewResponse> getReviewsOfShopsByAuthorId(Long authorId, int page, int size) {
-        log.info("getting SHOP reviews for authorId: {}", authorId);
 
-        List<ReviewResponse> reviews = repository.findByAuthorIdAndShopIdNotNull(authorId, PageRequest.of(page, size))
-                .stream()
+    @Override
+    public Map<String, Object> getRateByPersonId(Long id) {
+        log.info("getting reviews for personId: {}", id);
+
+        List<ReviewResponse> reviews = repository.getReviewsByPersonId(id).stream()
                 .map(ReviewResponse::fromEntityToDto)
                 .toList();
 
-        if (reviews.isEmpty()) {
-            log.warn("no SHOP reviews found for authorId: {}", authorId);
-        }
-        return reviews;
+        double averageRating = reviews.stream()
+                .mapToDouble(ReviewResponse::getRating)
+                .average()
+                .orElse(0.0);
+
+        int totalRatings = reviews.size();
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("averageRating", averageRating);
+        result.put("totalRatings", totalRatings);
+
+        return result;
     }
 
     @Override

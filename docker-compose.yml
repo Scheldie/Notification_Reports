@@ -25,7 +25,7 @@ services:
     networks:
       - microservices-network
 
-  
+
   notification-service:
     build:
       context: .
@@ -33,7 +33,6 @@ services:
     container_name: notification-service
     depends_on:
       - postgres
-      - kafka
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres
       SPRING_DATASOURCE_USERNAME: postgres

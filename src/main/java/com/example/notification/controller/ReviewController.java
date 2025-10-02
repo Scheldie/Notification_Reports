@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @RestController
@@ -25,20 +26,13 @@ public class ReviewController {
         return ResponseEntity.ok().build();
     }
 
-    @PostMapping("/shop")
-    public ResponseEntity<Void> createReviewToShop(@RequestBody ReviewRequest reviewRequest) {
-        reviewService.createReviewToShop(reviewRequest);
-        return ResponseEntity.ok().build();
+    @GetMapping("/avg/person/{personId}")
+    public ResponseEntity<Map<String, Object>> getAvgReviewsByPersonId(
+            @PathVariable Long personId) {
+        Map<String, Object> rate = reviewService.getRateByPersonId(personId);
+        return ResponseEntity.ok(rate);
     }
 
-    @GetMapping("/shop/{shopId}")
-    public ResponseEntity<List<ReviewResponse>> getReviewsByShopId(
-            @PathVariable Long shopId,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        List<ReviewResponse> reviews = reviewService.getReviewsByShopId(shopId, page, size);
-        return ResponseEntity.ok(reviews);
-    }
     @GetMapping("/person/{personId}")
     public ResponseEntity<List<ReviewResponse>> getReviewsByPersonId(
             @PathVariable Long personId,
@@ -48,14 +42,6 @@ public class ReviewController {
         return ResponseEntity.ok(reviews);
     }
 
-    @GetMapping("/shops/author/{authorId}")
-    public ResponseEntity<List<ReviewResponse>> getReviewsOfShopsByAuthorId(
-            @PathVariable Long authorId,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        List<ReviewResponse> reviews = reviewService.getReviewsOfShopsByAuthorId(authorId, page, size);
-        return ResponseEntity.ok(reviews);
-    }
 
     @GetMapping("/review/{reviewId}")
     public ResponseEntity<ReviewResponse> getReviewById(

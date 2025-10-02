@@ -4,7 +4,6 @@ import com.example.notification.entity.Review;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;
 
-import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
@@ -18,9 +17,8 @@ public class ReviewRequest {
     @NotNull(message = "rating cannot be null")
     private Long rating;
 
+    @NotNull(message = "personId cannot be null")
     private Long personId;
-
-    private Long shopId;
 
     private String comment;
 
@@ -28,14 +26,8 @@ public class ReviewRequest {
         Review entity = new Review();
         entity.setAuthorId(authorId);
         entity.setRating(rating);
-        entity.setPersonId(personId != null ? personId: null);
-        entity.setShopId(shopId != null ? shopId : null);
+        entity.setPersonId(personId);
         entity.setComment(comment);
         return entity;
-    }
-
-    @AssertTrue(message = "exactly one of personId or shopId must be provided")
-    private boolean isPersonXorShop() {
-        return (personId != null) ^ (shopId != null);
     }
 }

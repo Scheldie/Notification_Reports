@@ -25,8 +25,6 @@ public class ReviewResponse {
     @JsonProperty("person_id")
     private Long personId;
 
-    @JsonProperty("shop_id")
-    private Long shopId;
 
     @JsonProperty("comment")
     private String comment;
@@ -38,7 +36,6 @@ public class ReviewResponse {
             .setAuthorId(review.getAuthorId() != null ? review.getAuthorId() : null)
             .setRating(review.getRating())
             .setPersonId(review.getPersonId() != null ? review.getPersonId() : null)
-            .setShopId(review.getShopId() != null ? review.getShopId() : null)
             .setComment(review.getComment());
     }
 }
