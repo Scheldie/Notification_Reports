@@ -1,53 +1,54 @@
 services:
   postgres:
-    image: postgres:14.18
+    image: postgres:13-alpine
     container_name: notification-db
-    environment:
-      PGUSER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: postgres
-      PGDATA: /var/lib/postgresql/data/pgdata
     ports:
-      - "5433:5432" # Изменен порт на 5433 чтобы избежать конфликта
-    command: >
-      postgres
-    healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U postgres -d postgres" ]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-    restart: unless-stopped
-    tty: true
-    stdin_open: true
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1
+      POSTGRES_DB: notificationdb
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./db/migration:/docker-entrypoint-initdb.d
+      - notification_db_data:/var/lib/postgresql/data
     networks:
+<<<<<<< Updated upstream
       - microservices-network
 
   
+=======
+      - auth-network
+
+>>>>>>> Stashed changes
   notification-service:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: eclipse-temurin:21-jdk-alpine
     container_name: notification-service
+    hostname: notification-service
     depends_on:
       - postgres
+<<<<<<< Updated upstream
       - kafka
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
       SPRING_KAFKA_BOOTSTRAP-SERVERS: kafka:9092
+=======
+>>>>>>> Stashed changes
     ports:
       - "8081:8081"
+    environment:
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    volumes:
+      - ./:/app
+    working_dir: /app
+    command: sh -c "chmod +x ./mvnw && ./mvnw spring-boot:run"
     networks:
-      - microservices-network
+      - auth-network
 
 networks:
-  microservices-network:
+  auth-network:
     external: true
-    name: microservices-network
+    name: oldlab_auth-network
 
 volumes:
-  postgres_data:
+  notification_db_data:
