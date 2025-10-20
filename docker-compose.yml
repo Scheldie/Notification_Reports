@@ -11,29 +11,14 @@ services:
     volumes:
       - notification_db_data:/var/lib/postgresql/data
     networks:
-<<<<<<< Updated upstream
-      - microservices-network
-
-  
-=======
       - auth-network
 
->>>>>>> Stashed changes
   notification-service:
     image: eclipse-temurin:21-jdk-alpine
     container_name: notification-service
     hostname: notification-service
     depends_on:
       - postgres
-<<<<<<< Updated upstream
-      - kafka
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres
-      SPRING_KAFKA_BOOTSTRAP-SERVERS: kafka:9092
-=======
->>>>>>> Stashed changes
     ports:
       - "8081:8081"
     environment:
