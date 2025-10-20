@@ -16,7 +16,7 @@ public class FlywayConfig {
     public Flyway flyway() {
         Flyway flyway = Flyway.configure()
                 .dataSource(dataSource)
-                .locations("./resources/db/migration") // Путь к миграциям
+                .locations("./resources/db/migration")
                 .baselineOnMigrate(true)
                 .load();
         flyway.migrate();

@@ -41,9 +41,6 @@ public class Review {
     @Column(name = "person_id", nullable = true)
     private Long personId;
 
-    @Column(name = "shop_id", nullable = true)
-    private Long shopId;
-
     @Column(name = "comment", nullable = true)
     private String comment;
 }

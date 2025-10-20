@@ -102,12 +102,7 @@ public class NotificationConsumer {
 
             if (msg.getPayload() != null) {
                 ReviewRequest request = msg.getPayload();
-                if(msg.getPayload().getShopId() != null) {
-                    reviewService.createReviewToShop(request);
-                    log.info("Successfully created review to Shop: {}", request);
-                }
-                else if (msg.getPayload().getShopId() == null
-                        && msg.getPayload().getPersonId() != null) {
+                if (msg.getPayload().getPersonId() != null) {
                     reviewService.createReviewToPerson(request);
                     log.info("Successfully created review to Person: {}", request);
                 }
