@@ -61,7 +61,7 @@ public class ReviewController {
     }
 
     @GetMapping("/person/{personId}/author/{authorId}")
-    public boolean hasReviewsByAuthorId(
+    public Boolean hasReviewsByAuthorId(
             @PathVariable Long personId,
             @PathVariable Long authorId
             ) {
