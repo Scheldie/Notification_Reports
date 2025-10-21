@@ -1,5 +1,6 @@
 package com.example.notification.repository;
 
+import com.example.notification.dto.response.ReviewResponse;
 import com.example.notification.entity.Review;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,4 +18,6 @@ public interface ReviewRepository extends JpaRepository<Review, Long>{
     Page<Review> findByAuthorIdAndPersonIdNotNull(Long authorId, Pageable pageable);
 
     List<Review> getReviewsByPersonId(Long id);
+
+    List<ReviewResponse> findByAuthorId(Long authorId);
 }

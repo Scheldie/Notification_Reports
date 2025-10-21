@@ -51,7 +51,6 @@ public class ReportController {
     }
 
     @PatchMapping("/{reportId}/status")
-
     public ResponseEntity<Void> updateReportStatus(
             @PathVariable Long reportId,
             @RequestParam ReportStatusEnum status,

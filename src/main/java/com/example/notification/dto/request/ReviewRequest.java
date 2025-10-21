@@ -7,6 +7,8 @@ import com.fasterxml.jackson.databind.annotation.JsonNaming;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.time.Instant;
+
 @Data
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
 public class ReviewRequest {
@@ -22,12 +24,18 @@ public class ReviewRequest {
 
     private String comment;
 
+    @NotNull(message = "time of create cannot be null")
+    private Instant createdAt;
+
+    private Instant updatedAt;
+
     public Review toEntity(){
         Review entity = new Review();
         entity.setAuthorId(authorId);
         entity.setRating(rating);
         entity.setPersonId(personId);
         entity.setComment(comment);
+        entity.setCreatedAt(createdAt);
         return entity;
     }
 }

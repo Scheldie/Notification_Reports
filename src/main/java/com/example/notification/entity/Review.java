@@ -14,6 +14,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.Getter;
 
+import java.time.Instant;
+
 @Entity
 @Getter
 @Setter
@@ -43,4 +45,10 @@ public class Review {
 
     @Column(name = "comment", nullable = true)
     private String comment;
+
+    @Column(name = "created_at", nullable = false)
+    private Instant createdAt;
+
+    @Column(name = "updated_at", nullable = true)
+    private Instant updatedAt;
 }

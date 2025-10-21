@@ -8,11 +8,13 @@ import com.example.notification.service.ReviewService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -70,7 +72,7 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public List<ReviewResponse> getReviewsOfPersonsByAuthorId(Long authorId, int page, int size) {
+    public List<ReviewResponse> getReviewsByAuthorId(Long authorId, int page, int size) {
         log.info("getting PERSON reviews for authorId: {}", authorId);
 
         List<ReviewResponse> reviews = repository.findByAuthorIdAndPersonIdNotNull(authorId, PageRequest.of(page, size))
@@ -82,6 +84,16 @@ public class ReviewServiceImpl implements ReviewService {
             log.warn("no PERSON reviews found for authorId: {}", authorId);
         }
         return reviews;
+    }
+
+    @Override
+    public Boolean hasReviewsByAuthorId(Long authorId, Long personId) {
+        List<ReviewResponse> reviews = repository.findByAuthorId(authorId);
+        if (reviews == null || reviews.isEmpty()) {
+            return false;
+        }
+        return reviews.stream()
+                .anyMatch(review -> personId.equals(review.getPersonId()));
     }
 
     @Override

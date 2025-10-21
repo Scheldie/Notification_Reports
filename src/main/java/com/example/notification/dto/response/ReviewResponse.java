@@ -6,6 +6,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
+import java.time.Instant;
+
 @Data
 @Accessors(chain = true)
 public class ReviewResponse {
@@ -25,6 +27,11 @@ public class ReviewResponse {
     @JsonProperty("person_id")
     private Long personId;
 
+    @JsonProperty("created_at")
+    private Instant createdAt;
+
+    @JsonProperty("updated_at")
+    private Instant updatedAt;
 
     @JsonProperty("comment")
     private String comment;
@@ -36,6 +43,8 @@ public class ReviewResponse {
             .setAuthorId(review.getAuthorId() != null ? review.getAuthorId() : null)
             .setRating(review.getRating())
             .setPersonId(review.getPersonId() != null ? review.getPersonId() : null)
+            .setCreatedAt(review.getCreatedAt() != null ? review.getCreatedAt() : Instant.now())
+            .setUpdatedAt(review.getUpdatedAt())
             .setComment(review.getComment());
     }
 }

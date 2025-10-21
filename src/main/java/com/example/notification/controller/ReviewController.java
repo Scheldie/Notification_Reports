@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Slf4j
 @RestController
@@ -51,12 +52,20 @@ public class ReviewController {
     }
 
     @GetMapping("/persons/author/{authorId}")
-    public ResponseEntity<List<ReviewResponse>> getReviewsOfPersonsByAuthorId(
+    public ResponseEntity<List<ReviewResponse>> getReviewsByAuthorId(
             @PathVariable Long authorId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        List<ReviewResponse> reviews = reviewService.getReviewsOfPersonsByAuthorId(authorId, page, size);
+        List<ReviewResponse> reviews = reviewService.getReviewsByAuthorId(authorId, page, size);
         return ResponseEntity.ok(reviews);
+    }
+
+    @GetMapping("/person/{personId}/author/{authorId}")
+    public boolean hasReviewsByAuthorId(
+            @PathVariable Long personId,
+            @PathVariable Long authorId
+            ) {
+        return reviewService.hasReviewsByAuthorId(personId, authorId);
     }
 
     @GetMapping
