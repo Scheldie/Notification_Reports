@@ -58,4 +58,13 @@ public class ReportController {
         service.updateReportStatus(reportId, status, moderatorId);
         return ResponseEntity.ok().build();
     }
+
+    @GetMapping("/author/{authorId}")
+    public ResponseEntity<List<ReportResponse>> getReportsByAuthor(
+            @PathVariable Long authorId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        List<ReportResponse> responses = service.getReportsByAuthor(authorId, page, size);
+        return ResponseEntity.ok(responses);
+    }
 }

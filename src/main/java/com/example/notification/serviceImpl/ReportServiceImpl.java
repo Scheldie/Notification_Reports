@@ -72,4 +72,11 @@ public class ReportServiceImpl implements ReportService {
         return ReportResponse.fromEntityToDto(report);
     }
 
+    @Override
+    public List<ReportResponse> getReportsByAuthor(Long authorId, int page, int size) {
+        return repository.findAllByReporterId(authorId, PageRequest.of(page, size)).stream()
+                .map(ReportResponse::fromEntityToDto)
+                .toList();
+    }
+
 }

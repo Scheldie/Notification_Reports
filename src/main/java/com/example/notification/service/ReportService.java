@@ -13,4 +13,6 @@ public interface ReportService {
     public List<ReportResponse> getReportsByStatus(ReportStatusEnum status, int page, int size);
     public ReportResponse updateReportStatus(Long reportId, ReportStatusEnum status, Long moderatorId);
     public ReportResponse getReportById(Long reportId);
+
+    public List<ReportResponse> getReportsByAuthor(Long authorId, int page, int size);
 }

@@ -11,4 +11,6 @@ import java.util.List;
 @Repository
 public interface ReportRepository extends JpaRepository<Report, Long> {
     List<Report> findAllByStatus(ReportStatusEnum status, PageRequest pageRequest);
+
+    List<Report> findAllByReporterId(Long authorId, PageRequest pageRequest);
 }
