@@ -19,5 +19,5 @@ public interface ReviewRepository extends JpaRepository<Review, Long>{
 
     List<Review> getReviewsByPersonId(Long id);
 
-    List<ReviewResponse> findByAuthorId(Long authorId);
+    List<Review> findByAuthorId(Long authorId);
 }

@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +31,7 @@ public class ReviewServiceImpl implements ReviewService {
             review.setComment(reviewRequest.getComment());
             review.setRating(reviewRequest.getRating());
             review.setPersonId(reviewRequest.getPersonId());
+            review.setCreatedAt(Instant.now());
 
         return ReviewResponse.fromEntityToDto(repository.saveAndFlush(review));
     }
@@ -86,7 +88,7 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Override
     public Boolean hasReviewsByAuthorId(Long authorId, Long personId) {
-        List<ReviewResponse> reviews = repository.findByAuthorId(authorId);
+        List<Review> reviews = repository.findByAuthorId(authorId);
         if (reviews == null || reviews.isEmpty()) {
             return false;
         }
