@@ -87,7 +87,7 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public Boolean hasReviewsByAuthorId(Long authorId, Long personId) {
+    public Boolean hasReviewsByAuthorId(Long personId, Long authorId) {
         List<Review> reviews = repository.findByAuthorId(authorId);
         if (reviews == null || reviews.isEmpty()) {
             return false;

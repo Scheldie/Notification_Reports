@@ -14,5 +14,5 @@ public interface ReviewService {
     public void deleteReview(Long id);
     public ReviewResponse getReviewById(Long reviewId);
     public List<ReviewResponse> getReviewsByAuthorId(Long authorId, int page, int size);
-    public Boolean hasReviewsByAuthorId(Long authorId, Long personId);
+    public Boolean hasReviewsByAuthorId(Long personId,Long authorId);
 }
