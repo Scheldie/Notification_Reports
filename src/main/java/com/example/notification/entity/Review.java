@@ -38,7 +38,7 @@ public class Review {
 
     @NotNull(message = "Review rating cannot be null")
     @Column(name = "rating")
-    private Long rating;
+    private float rating;
 
     @Column(name = "person_id", nullable = true)
     private Long personId;
