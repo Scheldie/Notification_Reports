@@ -9,15 +9,16 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public interface ReviewRepository extends JpaRepository<Review, Long>{
     
-    Page<Review> findByPersonId(Long personId, Pageable pageable);
+    Page<Review> findByPersonId(UUID personId, Pageable pageable);
     Optional<Review> findById(Long reviewId);
-    Page<Review> findByAuthorIdAndPersonIdNotNull(Long authorId, Pageable pageable);
+    Page<Review> findByAuthorIdAndPersonIdNotNull(UUID authorId, Pageable pageable);
 
-    List<Review> getReviewsByPersonId(Long id);
+    List<Review> getReviewsByPersonId(UUID id);
 
-    List<Review> findByAuthorId(Long authorId);
+    List<Review> findByAuthorId(UUID authorId);
 }

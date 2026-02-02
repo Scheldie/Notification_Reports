@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -38,7 +39,7 @@ public class ReviewServiceImpl implements ReviewService {
 
 
     @Override
-    public List<ReviewResponse> getReviewsByPersonId(Long id, int page, int size) {
+    public List<ReviewResponse> getReviewsByPersonId(UUID id, int page, int size) {
         log.info("getting reviews for personId: {}", id);
         List<ReviewResponse> reviews = repository.findByPersonId(id, PageRequest.of(page, size)).getContent().stream()
                 .map(ReviewResponse::fromEntityToDto)
@@ -50,7 +51,7 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public Map<String, Object> getRateByPersonId(Long id) {
+    public Map<String, Object> getRateByPersonId(UUID id) {
         log.info("getting reviews for personId: {}", id);
 
         List<ReviewResponse> reviews = repository.getReviewsByPersonId(id).stream()
@@ -72,7 +73,7 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public List<ReviewResponse> getReviewsByAuthorId(Long authorId, int page, int size) {
+    public List<ReviewResponse> getReviewsByAuthorId(UUID authorId, int page, int size) {
         log.info("getting PERSON reviews for authorId: {}", authorId);
 
         List<ReviewResponse> reviews = repository.findByAuthorIdAndPersonIdNotNull(authorId, PageRequest.of(page, size))
@@ -87,7 +88,7 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public Boolean hasReviewsByAuthorId(Long personId, Long authorId) {
+    public Boolean hasReviewsByAuthorId(UUID personId, UUID authorId) {
         List<Review> reviews = repository.findByAuthorId(authorId);
         if (reviews == null || reviews.isEmpty()) {
             return false;

@@ -10,6 +10,7 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Accessors(chain = true)
 @Data
@@ -18,7 +19,7 @@ public class ReportResponse {
     private Long id;
 
     @JsonProperty("reporter_id")
-    private Long reporterId;
+    private UUID reporterId;
 
     @JsonProperty("reporter_name")
     private String reporterName;
@@ -33,7 +34,7 @@ public class ReportResponse {
     private ReportStatusEnum status;
 
     @JsonProperty("moderator_id")
-    private Long moderatorId;
+    private UUID moderatorId;
 
     @JsonProperty("moderator_name")
     private String moderatorName;
@@ -48,7 +49,7 @@ public class ReportResponse {
     private ReportTypeEnum type;
 
     @JsonProperty("target_id")
-    private Long targetId;
+    private UUID targetId;
 
     public static ReportResponse fromEntityToDto(Report report) {
         return new ReportResponse()

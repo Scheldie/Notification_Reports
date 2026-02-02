@@ -2,6 +2,7 @@ package com.example.notification.controller;
 
 
 import com.example.notification.Enum.ReportStatusEnum;
+import com.example.notification.Enum.ReportTypeEnum;
 import com.example.notification.dto.request.ReportRequest;
 import com.example.notification.dto.response.ReportResponse;
 import com.example.notification.service.ReportService;
@@ -11,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -54,17 +56,25 @@ public class ReportController {
     public ResponseEntity<Void> updateReportStatus(
             @PathVariable Long reportId,
             @RequestParam ReportStatusEnum status,
-            @RequestHeader("X-Moderator-Id") Long moderatorId) {
+            @RequestHeader("X-Moderator-Id") UUID moderatorId) {
         service.updateReportStatus(reportId, status, moderatorId);
         return ResponseEntity.ok().build();
     }
 
     @GetMapping("/author/{authorId}")
     public ResponseEntity<List<ReportResponse>> getReportsByAuthor(
-            @PathVariable Long authorId,
+            @PathVariable UUID authorId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         List<ReportResponse> responses = service.getReportsByAuthor(authorId, page, size);
         return ResponseEntity.ok(responses);
+    }
+
+    @GetMapping("/exists")
+    public Boolean hasReportByReporter(
+            @RequestParam UUID reporterId,
+            @RequestParam UUID targetId,
+            @RequestParam ReportTypeEnum type) {
+        return service.hasReportByReporter(reporterId, targetId, type);
     }
 }

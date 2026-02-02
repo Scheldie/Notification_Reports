@@ -1,6 +1,7 @@
 package com.example.notification.serviceImpl;
 
 import com.example.notification.Enum.ReportStatusEnum;
+import com.example.notification.Enum.ReportTypeEnum;
 import com.example.notification.dto.request.ReportRequest;
 import com.example.notification.dto.response.ReportResponse;
 import com.example.notification.entity.Report;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -60,7 +62,7 @@ public class ReportServiceImpl implements ReportService {
 
     @Transactional
     @Override
-    public ReportResponse updateReportStatus(Long reportId, ReportStatusEnum status, Long moderatorId) {
+    public ReportResponse updateReportStatus(Long reportId, ReportStatusEnum status, UUID moderatorId) {
 
         Report report = repository.getReferenceById(reportId);
             report.setStatus(status);
@@ -73,10 +75,15 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
-    public List<ReportResponse> getReportsByAuthor(Long authorId, int page, int size) {
+    public List<ReportResponse> getReportsByAuthor(UUID authorId, int page, int size) {
         return repository.findAllByReporterId(authorId, PageRequest.of(page, size)).stream()
                 .map(ReportResponse::fromEntityToDto)
                 .toList();
+    }
+
+    @Override
+    public boolean hasReportByReporter(UUID reporterId, UUID targetId, ReportTypeEnum type) {
+        return repository.existsByReporterIdAndTargetIdAndType(reporterId, targetId, type);
     }
 
 }

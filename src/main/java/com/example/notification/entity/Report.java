@@ -18,8 +18,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.Getter;
 
-
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Getter
@@ -35,10 +35,10 @@ public class Report {
 
     @NotNull(message = "Report reporter id cannot be null")
     @Column(name = "reporter_id")
-    private Long reporterId;       // Id in oldlab_client
+    private UUID reporterId;       // UUID from oldlab_client
 
     @Column(name = "moderator_id", nullable = true)
-    private Long moderatorId;     // Id in oldlab_client
+    private UUID moderatorId;     // UUID from oldlab_client
 
     @NotNull(message = "Report reason cannot be null")
     @Column(name = "reason")
@@ -67,5 +67,5 @@ public class Report {
 
     @NotNull(message = "Report target id cannot be null")
     @Column(name = "target_id")
-    private Long targetId; // Id in oldlab_client
+    private UUID targetId; // UUID from oldlab_client
 }

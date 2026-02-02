@@ -15,6 +15,7 @@ import lombok.Setter;
 import lombok.Getter;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Getter
@@ -34,14 +35,14 @@ public class Review {
 
     @NotNull(message = "Review author id cannot be null")
     @Column(name = "author_id")
-    private Long authorId;
+    private UUID authorId;
 
     @NotNull(message = "Review rating cannot be null")
     @Column(name = "rating")
     private float rating;
 
     @Column(name = "person_id", nullable = true)
-    private Long personId;
+    private UUID personId;
 
     @Column(name = "comment", nullable = true)
     private String comment;

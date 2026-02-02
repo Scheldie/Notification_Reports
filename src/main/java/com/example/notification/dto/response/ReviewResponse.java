@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Data
 @Accessors(chain = true)
@@ -19,13 +20,13 @@ public class ReviewResponse {
     private Long version;
 
     @JsonProperty("author_id")
-    private Long authorId;
+    private UUID authorId;
 
     @JsonProperty("rating")
     private float rating;
 
     @JsonProperty("person_id")
-    private Long personId;
+    private UUID personId;
 
     @JsonProperty("created_at")
     private Instant createdAt;

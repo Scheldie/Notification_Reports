@@ -11,19 +11,20 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
 @Data
 public class ReportRequest {
 
     @NotNull(message = "Reporter id cannot be null")
-    private Long reporterId;
+    private UUID reporterId;
 
     @NotNull(message = "Report type cannot be null")
     private ReportTypeEnum type;
 
     @NotNull(message = "Target id cannot be null")
-    private Long targetId;
+    private UUID targetId;
 
     private ReportStatusEnum status;
 

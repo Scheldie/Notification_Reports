@@ -8,19 +8,20 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Data
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
 public class ReviewRequest {
 
     @NotNull(message = "authorId cannot be null")
-    private Long authorId;
+    private UUID authorId;
 
     @NotNull(message = "rating cannot be null")
     private float rating;
 
     @NotNull(message = "personId cannot be null")
-    private Long personId;
+    private UUID personId;
 
     private String comment;
 

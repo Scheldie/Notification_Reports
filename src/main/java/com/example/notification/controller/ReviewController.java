@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Slf4j
 @RestController
@@ -28,14 +29,14 @@ public class ReviewController {
 
     @GetMapping("/avg/person/{personId}")
     public ResponseEntity<Map<String, Object>> getAvgReviewsByPersonId(
-            @PathVariable Long personId) {
+            @PathVariable UUID personId) {
         Map<String, Object> rate = reviewService.getRateByPersonId(personId);
         return ResponseEntity.ok(rate);
     }
 
     @GetMapping("/person/{personId}")
     public ResponseEntity<List<ReviewResponse>> getReviewsByPersonId(
-            @PathVariable Long personId,
+            @PathVariable UUID personId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         List<ReviewResponse> reviews = reviewService.getReviewsByPersonId(personId, page, size);
@@ -52,7 +53,7 @@ public class ReviewController {
 
     @GetMapping("/persons/author/{authorId}")
     public ResponseEntity<List<ReviewResponse>> getReviewsByAuthorId(
-            @PathVariable Long authorId,
+            @PathVariable UUID authorId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         List<ReviewResponse> reviews = reviewService.getReviewsByAuthorId(authorId, page, size);
@@ -61,8 +62,8 @@ public class ReviewController {
 
     @GetMapping("/person/{personId}/author/{authorId}")
     public Boolean hasReviewsByAuthorId(
-            @PathVariable Long personId,
-            @PathVariable Long authorId
+            @PathVariable UUID personId,
+            @PathVariable UUID authorId
             ) {
         return reviewService.hasReviewsByAuthorId(personId, authorId);
     }

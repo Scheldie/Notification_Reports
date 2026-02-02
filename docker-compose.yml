@@ -1,9 +1,9 @@
 services:
-  postgres:
+  notification-db:
     image: postgres:13-alpine
     container_name: notification-db
     ports:
-      - "5433:5432"
+      - "51741:5432"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 1
@@ -11,16 +11,16 @@ services:
     volumes:
       - notification_db_data:/var/lib/postgresql/data
     networks:
-      - auth-network
+      - oldlab-network
 
   notification-service:
     image: eclipse-temurin:21-jdk-alpine
     container_name: notification-service
     hostname: notification-service
     depends_on:
-      - postgres
+      - notification-db
     ports:
-      - "8081:8081"
+      - "51740:51740"
     environment:
       - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
     volumes:
@@ -28,12 +28,12 @@ services:
     working_dir: /app
     command: sh -c "chmod +x ./mvnw && ./mvnw spring-boot:run"
     networks:
-      - auth-network
+      - oldlab-network
 
 networks:
-  auth-network:
+  oldlab-network:
     external: true
-    name: oldlab_auth-network
+    name: oldlab-network
 
 volumes:
   notification_db_data:
