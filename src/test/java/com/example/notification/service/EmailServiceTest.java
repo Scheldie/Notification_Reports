@@ -42,25 +42,8 @@ class EmailServiceTest {
 
         when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
 
-        emailService.sendAndSaveEmail(notification);
+        emailService.sendEmail(notification);
 
-        verify(repository, times(1)).saveAndFlush(any(Email.class));
         verify(mailSender, times(1)).send(any(MimeMessage.class));
-    }
-
-    @Test
-    void sendAndSaveEmail_Failure() throws Exception {
-        EmailRequest notification = new EmailRequest();
-        notification.setTo("test@example.com");
-        notification.setSubject("Test Subject");
-        notification.setBody("Test Body");
-
-        when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
-        doThrow(new RuntimeException("SMTP error")).when(mailSender).send(any(MimeMessage.class));
-
-        emailService.sendAndSaveEmail(notification);
-
-        verify(repository, times(1)).saveAndFlush(argThat(entity ->
-                entity.getStatus() == NotificationStatusEnum.FAILED));
     }
 }

@@ -7,6 +7,7 @@ import com.example.notification.repository.ReviewRepository;
 import com.example.notification.service.ReviewService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
@@ -27,14 +28,45 @@ public class ReviewServiceImpl implements ReviewService {
     public ReviewResponse createReviewToPerson(ReviewRequest reviewRequest) {
         log.info("creating review to person: personId={}, authorId={}", reviewRequest.getPersonId(), reviewRequest.getAuthorId());
 
-        Review review = new Review();
+        // Check for existing review first (idempotency)
+        boolean exists = repository.existsByAuthorIdAndPersonId(
+            reviewRequest.getAuthorId(),
+            reviewRequest.getPersonId()
+        );
+        
+        if (exists) {
+            log.warn("Duplicate review attempt detected and ignored: authorId={}, personId={}",
+                reviewRequest.getAuthorId(), reviewRequest.getPersonId());
+            // Return existing review instead of creating new one
+            Review existingReview = repository.findByAuthorIdAndPersonId(
+                reviewRequest.getAuthorId(),
+                reviewRequest.getPersonId()
+            ).orElseThrow();
+            return ReviewResponse.fromEntityToDto(existingReview);
+        }
+
+        try {
+            Review review = new Review();
             review.setAuthorId(reviewRequest.getAuthorId());
             review.setComment(reviewRequest.getComment());
             review.setRating(reviewRequest.getRating());
             review.setPersonId(reviewRequest.getPersonId());
             review.setCreatedAt(Instant.now());
 
-        return ReviewResponse.fromEntityToDto(repository.saveAndFlush(review));
+            review = repository.saveAndFlush(review);
+            log.info("Review created successfully: id={}, authorId={}, personId={}",
+                review.getId(), review.getAuthorId(), review.getPersonId());
+            return ReviewResponse.fromEntityToDto(review);
+        } catch (DataIntegrityViolationException e) {
+            // Handle race condition - review was created between check and save
+            log.warn("Review already exists (race condition handled): authorId={}, personId={}",
+                reviewRequest.getAuthorId(), reviewRequest.getPersonId(), e);
+            Review existingReview = repository.findByAuthorIdAndPersonId(
+                reviewRequest.getAuthorId(),
+                reviewRequest.getPersonId()
+            ).orElseThrow();
+            return ReviewResponse.fromEntityToDto(existingReview);
+        }
     }
 
 
@@ -98,7 +130,7 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public ReviewResponse getReviewById(Long reviewId) {
+    public ReviewResponse getReviewById(UUID reviewId) {
         ReviewResponse review = ReviewResponse.fromEntityToDto(repository.findById(reviewId).orElse(null));
         if (review == null) {
             log.warn("no review found for Id: {}", reviewId);
@@ -119,8 +151,22 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public void deleteReview(Long id) {
+    public void deleteReview(UUID id) {
         log.info("deleting review with id: {}", id);
         repository.deleteById(id);
+    }
+
+    @Override
+    public boolean existsById(UUID reviewId) {
+        log.info("checking if review exists with id: {}", reviewId);
+        return repository.existsById(reviewId);
+    }
+
+    @Override
+    public UUID getAuthorById(UUID reviewId) {
+        log.info("getting author id for review: {}", reviewId);
+        return repository.findById(reviewId)
+                .map(Review::getAuthorId)
+                .orElse(null);
     }
 }

@@ -26,11 +26,9 @@ public class ReportServiceImpl implements ReportService {
 
     @Transactional
     @Override
-    public ReportResponse createReport(ReportRequest request) {
-
+    public void createReport(ReportRequest request) {
         Report report = request.toEntity();
-        report = repository.save(report);
-        return ReportResponse.fromEntityToDto(report);
+        repository.save(report);
     }
 
     @Transactional(readOnly = true)

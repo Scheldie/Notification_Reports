@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface ReportService {
-    public ReportResponse createReport(ReportRequest request);
+    public void createReport(ReportRequest request);
     public List<ReportResponse> getAllReports(int page, int size);
     public List<ReportResponse> getReportsByStatus(ReportStatusEnum status, int page, int size);
     public ReportResponse updateReportStatus(Long reportId, ReportStatusEnum status, UUID moderatorId);

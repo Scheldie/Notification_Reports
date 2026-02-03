@@ -6,13 +6,13 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class ReviewMessage {
 
-    private Long reviewId;
     private ReviewRequest payload;
     private Instant timestamp = Instant.now();
 }

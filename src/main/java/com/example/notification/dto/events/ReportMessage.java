@@ -13,7 +13,6 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ReportMessage {
-    private Long reportId;
     private ReportRequest payload;
     private UUID moderatorId;
     private Instant timestamp = Instant.now();

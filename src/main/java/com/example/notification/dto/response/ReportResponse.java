@@ -21,9 +21,6 @@ public class ReportResponse {
     @JsonProperty("reporter_id")
     private UUID reporterId;
 
-    @JsonProperty("reporter_name")
-    private String reporterName;
-
     @JsonProperty("reason")
     private ReportReasonEnum reason;
 
@@ -35,9 +32,6 @@ public class ReportResponse {
 
     @JsonProperty("moderator_id")
     private UUID moderatorId;
-
-    @JsonProperty("moderator_name")
-    private String moderatorName;
 
     @JsonProperty("created_at")
     private Instant createdAt;

@@ -25,14 +25,13 @@ import java.time.Instant;
 @RequiredArgsConstructor
 public class EmailServiceImpl implements EmailService {
 
-    private final EmailRepository repository;
     private final JavaMailSender mailSender;
 
     @Value("${spring.mail.username}")
     private String email;
 
     @Transactional
-    public void sendAndSaveEmail(EmailRequest notification) {
+    public void sendEmail(EmailRequest notification) {
         Email entity = notification.toEntity();
 
         try {
@@ -53,21 +52,6 @@ public class EmailServiceImpl implements EmailService {
         } catch (Exception e) {
             entity.setStatus(NotificationStatusEnum.FAILED);
             entity.setErrorMessage(e.getMessage());
-        } finally {
-            repository.saveAndFlush(entity);
         }
-    }
-    @Override
-    public EmailMetricsResponse getEmailMetrics() {
-        long total = repository.count();
-        long sent = repository.countByStatus(NotificationStatusEnum.SENT);
-        long failed = repository.countByStatus(NotificationStatusEnum.FAILED);
-
-        return EmailMetricsResponse.toDto(total, sent, failed);
-    }
-    @Override
-    public Page<EmailResponse> getEmailNotificationsPaginated(int page, int size) {
-        return repository.findAll(PageRequest.of(page, size))
-                .map(EmailResponse::toDto);
     }
 }

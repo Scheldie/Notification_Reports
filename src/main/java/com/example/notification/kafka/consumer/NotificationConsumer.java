@@ -51,7 +51,6 @@ public class NotificationConsumer {
     public void listenReview(@Header(KafkaHeaders.RECEIVED_KEY) String key, ReviewMessage message) {
         switch (key) {
             case "review-create" -> handleReviewCreate(message);
-            case "review-delete" -> handleReviewDelete(message);
             default -> log.warn("Unknown review event key: {}", key);
         }
     }
@@ -64,7 +63,6 @@ public class NotificationConsumer {
     public void listenReport(@Header(KafkaHeaders.RECEIVED_KEY) String key, ReportMessage message) {
         switch (key) {
             case "report-create" -> handleReportCreate(message);
-            case "report-update" -> handleReportUpdate(message);
             default -> log.warn("Unknown report event key: {}", key);
         }
     }
@@ -89,7 +87,7 @@ public class NotificationConsumer {
             email.setBody(message.getText());
             email.setSubject(message.getSubject());
             email.setIsHtml(message.isHtml());
-            emailService.sendAndSaveEmail(email);
+            emailService.sendEmail(email);
             log.info("Processed Email: {}", email);
         } catch (Exception e) {
             log.error("Failed to process Email message: {}", message, e);
@@ -102,28 +100,13 @@ public class NotificationConsumer {
 
             if (msg.getPayload() != null) {
                 ReviewRequest request = msg.getPayload();
-                if (msg.getPayload().getPersonId() != null) {
+                if (request.getPersonId() != null) {
                     reviewService.createReviewToPerson(request);
                     log.info("Successfully created review to Person: {}", request);
                 }
                 else {
                     log.warn("Unknown operation for create review");
                 }
-            }
-        } catch (Exception e) {
-            log.error("Failed to process ReviewMessage: {}",
-                    msg, e);
-        }
-    }
-
-    private void handleReviewDelete(ReviewMessage msg) {
-        try {
-            log.info("Received ReportMessage: {}", msg);
-            if (msg.getReviewId() != null) {
-                reviewService.deleteReview(msg.getReviewId());
-            }
-            else {
-                log.warn("Review not found for delete review");
             }
         } catch (Exception e) {
             log.error("Failed to process ReviewMessage: {}",
@@ -139,22 +122,6 @@ public class NotificationConsumer {
             }
             else {
                 log.warn("Report message body was empty");
-            }
-        } catch (Exception e) {
-            log.error("Failed to process ReportMessage: {}",
-                    msg, e);
-        }
-    }
-
-    private void handleReportUpdate(ReportMessage msg) {
-        try {
-            log.info("Received ReportMessage: {}", msg);
-            if (msg.getPayload() != null) {
-                reportService.updateReportStatus(msg.getReportId(),
-                        msg.getPayload().getStatus(), msg.getModeratorId());
-            }
-            else {
-                log.warn("Report message new status was empty");
             }
         } catch (Exception e) {
             log.error("Failed to process ReportMessage: {}",

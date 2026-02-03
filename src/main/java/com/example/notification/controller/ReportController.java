@@ -3,13 +3,18 @@ package com.example.notification.controller;
 
 import com.example.notification.Enum.ReportStatusEnum;
 import com.example.notification.Enum.ReportTypeEnum;
-import com.example.notification.dto.request.ReportRequest;
 import com.example.notification.dto.response.ReportResponse;
 import com.example.notification.service.ReportService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.UUID;
@@ -22,13 +27,6 @@ public class ReportController {
 
     private final ReportService service;
 
-    @PostMapping("/create")
-    public ResponseEntity<Void> createReport(
-            @RequestBody ReportRequest request) {
-        service.createReport(request);
-        return ResponseEntity.ok().build();
-    }
-
     @GetMapping
     public ResponseEntity<List<ReportResponse>> getAllReports(
             @RequestParam(defaultValue = "0") int page,
@@ -37,12 +35,13 @@ public class ReportController {
         return ResponseEntity.ok(responses);
     }
 
-    @GetMapping("/report/{reportId}")
+    @GetMapping("/{reportId}")
     public ResponseEntity<ReportResponse> getReportById(
             @PathVariable Long reportId) {
         ReportResponse response = service.getReportById(reportId);
         return ResponseEntity.ok(response);
     }
+
     @GetMapping("/status/{status}")
     public ResponseEntity<List<ReportResponse>> getReportsByStatus(
             @PathVariable ReportStatusEnum status,
@@ -52,7 +51,7 @@ public class ReportController {
         return ResponseEntity.ok(responses);
     }
 
-    @PatchMapping("/{reportId}/status")
+    @PatchMapping("/{reportId}")
     public ResponseEntity<Void> updateReportStatus(
             @PathVariable Long reportId,
             @RequestParam ReportStatusEnum status,

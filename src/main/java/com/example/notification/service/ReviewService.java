@@ -12,8 +12,10 @@ public interface ReviewService {
     public Map<String, Object> getRateByPersonId(UUID id);
     public List<ReviewResponse> getReviewsByPersonId(UUID id, int page, int size);
     public List<ReviewResponse> getAllReviewsPaginated(int page, int size);
-    public void deleteReview(Long id);
-    public ReviewResponse getReviewById(Long reviewId);
+    public void deleteReview(UUID id);
+    public ReviewResponse getReviewById(UUID reviewId);
     public List<ReviewResponse> getReviewsByAuthorId(UUID authorId, int page, int size);
     public Boolean hasReviewsByAuthorId(UUID personId, UUID authorId);
+    public boolean existsById(UUID reviewId);
+    public UUID getAuthorById(UUID reviewId);
 }

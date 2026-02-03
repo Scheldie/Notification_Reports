@@ -14,7 +14,7 @@ import java.util.UUID;
 public class ReviewResponse {
     
     @JsonProperty("id")
-    private Long id;
+    private UUID id;
 
     @JsonProperty("version")
     private Long version;

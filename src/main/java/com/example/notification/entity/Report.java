@@ -11,6 +11,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,7 +28,13 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Table(name = "reports")
+@Table(
+    name = "reports",
+    uniqueConstraints = @UniqueConstraint(
+        name = "uk_reports_reporter_target_type",
+        columnNames = {"reporter_id", "target_id", "type"}
+    )
+)
 public class Report {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
