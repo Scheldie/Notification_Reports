@@ -11,7 +11,7 @@ services:
     volumes:
       - notification_db_data:/var/lib/postgresql/data
     networks:
-      - oldlab-network
+      - store-network
 
   notification-service:
     image: eclipse-temurin:21-jdk-alpine
@@ -28,12 +28,12 @@ services:
     working_dir: /app
     command: sh -c "chmod +x ./mvnw && ./mvnw spring-boot:run"
     networks:
-      - oldlab-network
+      - store-network
 
 networks:
-  oldlab-network:
+  store-network:
     external: true
-    name: oldlab-network
+    name: store-network
 
 volumes:
   notification_db_data:

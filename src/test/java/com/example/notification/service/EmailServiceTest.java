@@ -1,8 +1,6 @@
 package com.example.notification.service;
 
 import com.example.notification.dto.request.EmailRequest;
-import com.example.notification.entity.Email;
-import com.example.notification.Enum.NotificationStatusEnum;
 import com.example.notification.repository.EmailRepository;
 import com.example.notification.serviceImpl.EmailServiceImpl;
 import org.junit.jupiter.api.Test;

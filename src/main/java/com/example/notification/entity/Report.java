@@ -42,10 +42,10 @@ public class Report {
 
     @NotNull(message = "Report reporter id cannot be null")
     @Column(name = "reporter_id")
-    private UUID reporterId;       // UUID from oldlab_client
+    private UUID reporterId;       // UUID from store_client
 
     @Column(name = "moderator_id", nullable = true)
-    private UUID moderatorId;     // UUID from oldlab_client
+    private UUID moderatorId;     // UUID from store_client
 
     @NotNull(message = "Report reason cannot be null")
     @Column(name = "reason")
@@ -74,5 +74,5 @@ public class Report {
 
     @NotNull(message = "Report target id cannot be null")
     @Column(name = "target_id")
-    private UUID targetId; // UUID from oldlab_client
+    private UUID targetId; // UUID from store_client
 }
