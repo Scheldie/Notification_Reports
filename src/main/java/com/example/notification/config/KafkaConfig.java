@@ -2,6 +2,7 @@ package com.example.notification.config;
 
 
 import com.example.notification.dto.events.NotificationMessage;
+import com.example.notification.dto.events.RegistrationCompensateMessage;
 import com.example.notification.dto.events.ReportMessage;
 import com.example.notification.dto.events.ReviewMessage;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
@@ -115,6 +116,36 @@ public class KafkaConfig {
                 new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(reportMessageConsumerFactory());
         factory.setConcurrency(2);
+        return factory;
+    }
+
+    // ------------------ RegistrationCompensateMessage ------------------
+    @Bean
+    public Map<String, Object> registrationCompensateConsumerProps() {
+        Map<String, Object> props = new HashMap<>();
+        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+        props.put(ConsumerConfig.GROUP_ID_CONFIG, "notification-compensate-group");
+        props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+        props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
+        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, RegistrationCompensateMessage.class);
+        props.put(JsonDeserializer.TRUSTED_PACKAGES, "*");
+        props.put(JsonDeserializer.USE_TYPE_INFO_HEADERS, false);
+        return props;
+    }
+
+    @Bean
+    public ConsumerFactory<String, RegistrationCompensateMessage> registrationCompensateConsumerFactory() {
+        return new DefaultKafkaConsumerFactory<>(
+                registrationCompensateConsumerProps(),
+                new StringDeserializer(),
+                new JsonDeserializer<>(RegistrationCompensateMessage.class)
+        );
+    }
+
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, RegistrationCompensateMessage> registrationCompensateListenerContainerFactory() {
+        ConcurrentKafkaListenerContainerFactory<String, RegistrationCompensateMessage> factory =new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(registrationCompensateConsumerFactory());
         return factory;
     }
 }

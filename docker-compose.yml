@@ -24,16 +24,16 @@ services:
     environment:
       - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
     volumes:
-      - ./:/app
+    - ./:/app
+    - ./.mvn/settings.xml:/root/.m2/settings.xml
     working_dir: /app
-    command: sh -c "chmod +x ./mvnw && ./mvnw spring-boot:run"
+    command: ./mvnw -s /root/.m2/settings.xml spring-boot:run
     networks:
       - store-network
 
 networks:
   store-network:
     external: true
-    name: store-network
 
 volumes:
   notification_db_data:

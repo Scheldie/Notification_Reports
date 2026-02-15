@@ -84,4 +84,9 @@ public class ReportServiceImpl implements ReportService {
         return repository.existsByReporterIdAndTargetIdAndType(reporterId, targetId, type);
     }
 
+    @Override
+    public void deleteReportsByReporter(UUID reporterId){
+        repository.deleteByReporterId(reporterId);
+    }
+
 }

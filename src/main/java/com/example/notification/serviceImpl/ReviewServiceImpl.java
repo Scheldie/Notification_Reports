@@ -169,4 +169,10 @@ public class ReviewServiceImpl implements ReviewService {
                 .map(Review::getAuthorId)
                 .orElse(null);
     }
+
+    @Override
+    public void deleteByAuthorId(UUID authorId) {
+        log.info("deleting reviews for authorId: {}", authorId);
+        repository.deleteByAuthorId(authorId);
+    }
 }

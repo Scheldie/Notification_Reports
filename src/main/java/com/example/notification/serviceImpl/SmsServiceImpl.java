@@ -9,7 +9,6 @@ import com.example.notification.repository.SmsRepository;
 import com.example.notification.service.SmsService;
 import com.twilio.rest.api.v2010.account.Message;
 import com.twilio.type.PhoneNumber;
-import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -18,11 +17,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 
 @Service
-@RequiredArgsConstructor
 public class SmsServiceImpl implements SmsService {
     private final SmsRepository repository;
     private final String fromNumber;
 
+    public SmsServiceImpl(SmsRepository repository) {
+        this.repository = repository;
+        this.fromNumber = System.getenv("TWILIO_PHONE_NUMBER");
+    }
 
     @Transactional
     public void sendAndSaveSms(SmsRequest notification) {

@@ -1,6 +1,7 @@
 package com.example.notification.kafka.consumer;
 
 import com.example.notification.dto.events.NotificationMessage;
+import com.example.notification.dto.events.RegistrationCompensateMessage;
 import com.example.notification.dto.events.ReportMessage;
 import com.example.notification.dto.events.ReviewMessage;
 import com.example.notification.dto.request.EmailRequest;
@@ -120,6 +121,22 @@ public class NotificationConsumer {
         } catch (Exception e) {
             log.error("Failed to process ReportMessage: {}",
                     msg, e);
+        }
+    }
+
+    @KafkaListener(
+            topics = "${kafka.topic.registration-compensate}",
+            groupId = "${spring.kafka.consumer.group-id}",
+            containerFactory = "registrationCompensateListenerContainerFactory"
+    )
+    public void listenRegistrationCompensate(@Header(value = KafkaHeaders.RECEIVED_KEY, required = false) String key,RegistrationCompensateMessage message) {
+        try {
+            log.info("Processing registration compensation for idempotency key: {}", message.getIdempotencyKey());
+            reportService.deleteReportsByReporter(message.getIdempotencyKey());
+            reviewService.deleteByAuthorId(message.getIdempotencyKey());
+            log.info("Successfully completed registration compensation for idempotency key: {}", message.getIdempotencyKey());
+        } catch (Exception e) {
+            log.error("Failed to process registration compensation for idempotency key: {}", message.getIdempotencyKey(), e);
         }
     }
 }

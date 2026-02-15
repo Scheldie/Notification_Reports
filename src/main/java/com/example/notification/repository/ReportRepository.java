@@ -20,4 +20,6 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
     boolean existsByReporterIdAndTargetIdAndType(UUID reporterId, UUID targetId, ReportTypeEnum type);
     
     Optional<Report> findByReporterIdAndTargetIdAndType(UUID reporterId, UUID targetId, ReportTypeEnum type);
+
+    void deleteByReporterId(UUID reporterId);
 }

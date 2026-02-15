@@ -24,4 +24,6 @@ public interface ReviewRepository extends JpaRepository<Review, UUID>{
     Optional<Review> findByAuthorIdAndPersonId(UUID authorId, UUID personId);
     
     boolean existsByAuthorIdAndPersonId(UUID authorId, UUID personId);
+    
+    void deleteByAuthorId(UUID authorId);
 }

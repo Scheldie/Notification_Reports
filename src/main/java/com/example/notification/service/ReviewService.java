@@ -18,4 +18,5 @@ public interface ReviewService {
     public Boolean hasReviewsByAuthorId(UUID personId, UUID authorId);
     public boolean existsById(UUID reviewId);
     public UUID getAuthorById(UUID reviewId);
+    public void deleteByAuthorId(UUID authorId);
 }

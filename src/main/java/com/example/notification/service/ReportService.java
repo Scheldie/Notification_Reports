@@ -19,4 +19,5 @@ public interface ReportService {
     public List<ReportResponse> getReportsByAuthor(UUID authorId, int page, int size);
 
     boolean hasReportByReporter(UUID reporterId, UUID targetId, ReportTypeEnum type);
+    public void deleteReportsByReporter(UUID authorId);
 }
