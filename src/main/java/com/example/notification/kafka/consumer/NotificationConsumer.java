@@ -49,10 +49,7 @@ public class NotificationConsumer {
             containerFactory = "reviewMessageListenerContainerFactory"
     )
     public void listenReview(@Header(KafkaHeaders.RECEIVED_KEY) String key, ReviewMessage message) {
-        switch (key) {
-            case "review-create" -> handleReviewCreate(message);
-            default -> log.warn("Unknown review event key: {}", key);
-        }
+        handleReviewCreate(message);
     }
 
     @KafkaListener(
@@ -61,10 +58,7 @@ public class NotificationConsumer {
             containerFactory = "reportMessageListenerContainerFactory"
     )
     public void listenReport(@Header(KafkaHeaders.RECEIVED_KEY) String key, ReportMessage message) {
-        switch (key) {
-            case "report-create" -> handleReportCreate(message);
-            default -> log.warn("Unknown report event key: {}", key);
-        }
+        handleReportCreate(message);
     }
 
     private void handleSms(NotificationMessage message) {

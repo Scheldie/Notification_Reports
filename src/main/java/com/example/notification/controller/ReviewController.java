@@ -2,6 +2,10 @@ package com.example.notification.controller;
 
 
 import com.example.notification.dto.response.ReviewResponse;
+import com.example.notification.security.AuthenticatedUser;
+import com.example.notification.security.CurrentUser;
+import com.example.notification.security.ResourceType;
+import com.example.notification.security.VerifyOwnership;
 import com.example.notification.service.ReviewService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -50,16 +54,12 @@ public class ReviewController {
         return ResponseEntity.ok(reviews);
     }
 
-    @GetMapping
-    public ResponseEntity<List<ReviewResponse>> getAllReviews(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        List<ReviewResponse> reviews = reviewService.getAllReviewsPaginated(page, size);
-        return ResponseEntity.ok(reviews);
-    }
-
+    @VerifyOwnership(ResourceType.REVIEW)
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteReview(@PathVariable UUID id) {
+    public ResponseEntity<Void> deleteReview(
+            @CurrentUser AuthenticatedUser user,
+            @PathVariable UUID id) {
+        log.debug("user {} deleting own review {}", user.userId(), id);
         reviewService.deleteReview(id);
         return ResponseEntity.ok().build();
     }

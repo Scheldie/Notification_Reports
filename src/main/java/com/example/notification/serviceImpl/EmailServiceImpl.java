@@ -1,11 +1,8 @@
 package com.example.notification.serviceImpl;
 
 import com.example.notification.dto.request.EmailRequest;
-import com.example.notification.dto.response.EmailMetricsResponse;
-import com.example.notification.dto.response.EmailResponse;
 import com.example.notification.entity.Email;
 import com.example.notification.Enum.NotificationStatusEnum;
-import com.example.notification.repository.EmailRepository;
 import com.example.notification.service.EmailService;
 
 import jakarta.mail.Message;
@@ -13,8 +10,6 @@ import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
