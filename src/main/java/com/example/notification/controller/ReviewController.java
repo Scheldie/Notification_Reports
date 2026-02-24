@@ -64,19 +64,10 @@ public class ReviewController {
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping("/exists/{reviewId}")
-    public ResponseEntity<Boolean> reviewExistsById(@PathVariable UUID reviewId) {
-        boolean exists = reviewService.existsById(reviewId);
-        return ResponseEntity.ok(exists);
-    }
-
-    @GetMapping("/{reviewId}/author")
-    public ResponseEntity<UUID> getReviewAuthorId(@PathVariable UUID reviewId) {
-        UUID authorId = reviewService.getAuthorById(reviewId);
-        if (authorId == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(authorId);
+    @GetMapping("/review/{reviewId}")
+    public ResponseEntity<ReviewResponse> getReviewById(@PathVariable UUID reviewId) {
+        ReviewResponse review = reviewService.getReviewById(reviewId);
+        return ResponseEntity.ok(review);
     }
 
     @GetMapping("/person/{personId}/author/{authorId}")
@@ -85,11 +76,5 @@ public class ReviewController {
             @PathVariable UUID authorId
             ) {
         return reviewService.hasReviewsByAuthorId(personId, authorId);
-    }
-
-    @GetMapping("/review/{reviewId}")
-    public ResponseEntity<ReviewResponse> getReviewById(@PathVariable UUID reviewId) {
-        ReviewResponse review = reviewService.getReviewById(reviewId);
-        return ResponseEntity.ok(review);
     }
 }

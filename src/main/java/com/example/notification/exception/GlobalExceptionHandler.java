@@ -56,4 +56,13 @@ public class GlobalExceptionHandler {
         );
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(err);
     }
+
+    @ExceptionHandler(ReviewNotFoundException.class)
+    public ResponseEntity<ApiError> onReviewNotFound(ReviewNotFoundException ex) {
+        ApiError err = new ApiError(
+                Instant.now(),
+                "REVIEW_NOT_FOUND",
+                ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(err);
+    }
 }

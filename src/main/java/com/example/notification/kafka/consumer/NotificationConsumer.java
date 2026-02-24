@@ -36,7 +36,11 @@ public class NotificationConsumer {
             groupId = "notification-group",
             containerFactory = "notificationListenerContainerFactory"
     )
-    public void listenMessages(@Header(KafkaHeaders.RECEIVED_KEY) String key, NotificationMessage message) {
+    public void listenMessages(@Header(value = KafkaHeaders.RECEIVED_KEY, required = false) String key, NotificationMessage message) {
+        if (key == null) {
+            log.warn("No message key provided");
+            return;
+        }
         switch (key) {
             case "message-sms" -> handleSms(message);
             case "message-email" -> handleEmail(message);
@@ -49,7 +53,7 @@ public class NotificationConsumer {
             groupId = "review-group",
             containerFactory = "reviewMessageListenerContainerFactory"
     )
-    public void listenReview(@Header(KafkaHeaders.RECEIVED_KEY) String key, ReviewMessage message) {
+    public void listenReview(ReviewMessage message) {
         handleReviewCreate(message);
     }
 
@@ -58,7 +62,7 @@ public class NotificationConsumer {
             groupId = "report-group",
             containerFactory = "reportMessageListenerContainerFactory"
     )
-    public void listenReport(@Header(KafkaHeaders.RECEIVED_KEY) String key, ReportMessage message) {
+    public void listenReport(ReportMessage message) {
         handleReportCreate(message);
     }
 
@@ -83,9 +87,8 @@ public class NotificationConsumer {
             email.setSubject(message.getSubject());
             email.setIsHtml(message.isHtml());
             emailService.sendEmail(email);
-            log.info("Processed Email: {}", email);
         } catch (Exception e) {
-            log.error("Failed to process Email message: {}", message, e);
+            log.error("Failed to process Email message: {}", message.getRecipient(), e);
         }
     }
 

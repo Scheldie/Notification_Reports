@@ -3,6 +3,7 @@ package com.example.notification.serviceImpl;
 import com.example.notification.dto.request.ReviewRequest;
 import com.example.notification.dto.response.ReviewResponse;
 import com.example.notification.entity.Review;
+import com.example.notification.exception.ReviewNotFoundException;
 import com.example.notification.repository.ReviewRepository;
 import com.example.notification.service.ReviewService;
 import lombok.RequiredArgsConstructor;
@@ -131,11 +132,12 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Override
     public ReviewResponse getReviewById(UUID reviewId) {
-        ReviewResponse review = ReviewResponse.fromEntityToDto(repository.findById(reviewId).orElse(null));
-        if (review == null) {
+        Review review = repository.findById(reviewId).orElseThrow(() -> new ReviewNotFoundException("Review not found, may be it is deleted"));
+        ReviewResponse reviewResponse = ReviewResponse.fromEntityToDto(review);
+        if (reviewResponse == null) {
             log.warn("no review found for Id: {}", reviewId);
         }
-        return review;
+        return reviewResponse;
     }
 
     @Override

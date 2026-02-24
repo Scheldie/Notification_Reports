@@ -52,7 +52,7 @@ public class ReportServiceImpl implements ReportService {
         Report report = getReferenceById(reportId);
         return ReportResponse.fromEntityToDto(report);
     }
-    public Report getReferenceById(Long id) {
+    private Report getReferenceById(Long id) {
         log.info("getting reference for person with id: {}", id);
         return repository.getReferenceById(id);
     }
