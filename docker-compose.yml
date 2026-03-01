@@ -19,6 +19,8 @@ services:
     hostname: notification-service
     depends_on:
       - notification-db
+    env_file:
+      - ./.env
     ports:
       - "51740:51740"
     environment:
